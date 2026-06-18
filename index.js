@@ -1,83 +1,38 @@
-const express = require('express');
-const app = express()
-const Product = require('./models/Product')
-const connectdb = require('./config/db')
-const productRoute = require("./router/productRoute")
-const authroute = require('./router/authRouter');
-const { register } = require('./controller/authController');
-//middleware
-app.use(express.json())
+const express = require("express");
+const connectDb = require("./config/db");
+const itemRoutes = require("./router/productRoute");
+const authRoutes = require("./router/authRouter");
 
+const app = express();
+const PORT = process.env.PORT || 3002;
 
-connectdb()
+connectDb();
 
-app.use("/api/v1",productRoute)
-app.use("/auth",authroute)
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static("uploads"));
 
+app.use("/api/v1", itemRoutes);
+app.use("/api/v1/auth", authRoutes);
 
-app.get("/",(req,res)=>{
-   res.send("server is working ")
-})
+app.get("/", (req, res) => {
+  res.status(200).json({
+    app: "StockCraft Backend API",
+    message: "Inventory CRUD service is running",
+    routes: {
+      items: "/api/v1/items",
+      auth: "/api/v1/auth",
+    },
+  });
+});
 
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+});
 
-//create data
-
-
-//get all the data
-app.get("/get/products")
-
-
-
-
-//update th data
-app.put("/update/products/:id",async (req,res)=>{
-    
-    try{
-
-        const product = await Product.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            {
-              new: true,
-            runValidators: true,
-            }
-        )
-
-        res.status(201).json({
-    message: "details of products ",
-    product
- })
-
-    }catch(err){
-res.status(500).json({
-    message: err,
-    
- })
-}
-})
-
-app.delete("/del/products/:id",async (req,res)=>{
-    
-    try{
-
-        const product = await Product.findByIdAndDelete(req.params.id)
-        res.status(201).json({
-    message: " deleted ",
-   
- })
-
-    }catch(err){
-res.status(500).json({
-    message: err,
-    
- })
-}
-})
-
-
-
-
-
-app.listen(3002,()=>{
-    console.log("server .started")
-})
+app.listen(PORT, () => {
+  console.log(`StockCraft API running on port ${PORT}`);
+});

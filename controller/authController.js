@@ -1,79 +1,87 @@
-const User = require('../models/Auth')
-const bcrypt = require('bcryptjs')
-const jwt = require('jsonwebtoken')
+const User = require("../models/Auth");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-exports.register = async(req,res)=>{
-try{
+const createToken = (userId) =>
+  jwt.sign({ id: userId }, process.env.JWT_SECRET || "stockcraft-secret-key", {
+    expiresIn: "7d",
+  });
 
-    const extistinguser = await User.findOne({
-        email:req.body.email
-    })
-    if(extistinguser){
-       return res.status(400).json({
-        message:"user already registered"
-       })
+exports.register = async (req, res) => {
+  try {
+    const existingUser = await User.findOne({ email: req.body.email });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "This email is already registered",
+      });
     }
-const hashpswrd = await  bcrypt.hash(req.body.password,10)
+
+    const hashedPassword = await bcrypt.hash(req.body.password, 10);
 
     const user = await User.create({
-        name: req.body.name,
-        email:req.body.email,
-        password:hashpswrd
-    })
+      name: req.body.name,
+      email: req.body.email,
+      password: hashedPassword,
+    });
 
     res.status(201).json({
-    message: "register done......",
-    user
- })
+      success: true,
+      message: "Account created successfully",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+      token: createToken(user._id),
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: "Registration failed",
+      error: err.message,
+    });
+  }
+};
 
-}catch(err){
+exports.login = async (req, res) => {
+  try {
+    const user = await User.findOne({ email: req.body.email }).select(
+      "+password"
+    );
 
-}
-}
-
-exports.login = async (req,res)=>{
-try{
-
-    const user = await User.findOne({
-        email:req.body.email
-    })
-
-    if(!user){
-return res.status(400).json({
-        message:"user not found "
-       })
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
     }
 
-    const isMatch = await bcrypt.compare(
-        req.body.password,
-        user.password
-    )
+    const isMatch = await bcrypt.compare(req.body.password, user.password);
 
-    if(!isMatch){
-  return res.status(400).json({
-    message:"invalid pswrd"
-  })
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
     }
 
-    const token = jwt.sign(
-        {
-            id:user._id
-        },
-        "mykeypswrd",
-        {
-            expiresIn: "7d"
-        }
-    )
-
-    res.json({
-         message: "login done...",
-        token
-    })
-
-
-
-
-}catch(err){
-
-}
-}
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+      token: createToken(user._id),
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: "Login failed",
+      error: err.message,
+    });
+  }
+};

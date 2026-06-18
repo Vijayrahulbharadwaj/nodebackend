@@ -1,13 +1,17 @@
-const mongoose = require("mongoose")
+const mongoose = require("mongoose");
 
-const connectDb = async()=>{
-    try{
-       await mongoose.connect("mongodb+srv://raghuveermustimalla_db_user:162026@cluster0.n2i25s2.mongodb.net/?appName=Cluster0")
-         console.log("db connected")
+const connectDb = async () => {
+  try {
+    const mongoUrl =
+      process.env.MONGO_URL ||
+      "mongodb+srv://vijayrahul:Vijayrahul1234@cluster0.vhx8bci.mongodb.net/?appName=Cluster0";
 
-    }catch(err){
-        console.log(err)
-    }
-}
+    await mongoose.connect(mongoUrl);
+    console.log("MongoDB connected for StockCraft API");
+  } catch (err) {
+    console.error("MongoDB connection failed:", err.message);
+    process.exit(1);
+  }
+};
 
 module.exports = connectDb;
