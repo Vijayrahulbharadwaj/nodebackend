@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const connectDb = require("./config/db");
 const itemRoutes = require("./router/productRoute");

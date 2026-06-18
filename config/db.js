@@ -2,9 +2,11 @@ const mongoose = require("mongoose");
 
 const connectDb = async () => {
   try {
-    const mongoUrl =
-      process.env.MONGO_URL ||
-      "mongodb+srv://vijayrahul:Vijayrahul1234@cluster0.vhx8bci.mongodb.net/?appName=Cluster0";
+    const mongoUrl = process.env.MONGO_URL;
+
+    if (!mongoUrl) {
+      throw new Error("MONGO_URL is not defined in the environment");
+    }
 
     await mongoose.connect(mongoUrl);
     console.log("MongoDB connected for StockCraft API");

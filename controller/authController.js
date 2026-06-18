@@ -2,10 +2,15 @@ const User = require("../models/Auth");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const createToken = (userId) =>
-  jwt.sign({ id: userId }, process.env.JWT_SECRET || "stockcraft-secret-key", {
+const createToken = (userId) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not defined in the environment");
+  }
+
+  return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
+};
 
 exports.register = async (req, res) => {
   try {
